@@ -18,6 +18,14 @@ export const authRouter = Router();
 authRouter.post('/registro', async (req, res, next) => {
   try {
     const datos = registro.parse(req.body);
+    const [existentes] = await pool.execute<any[]>('SELECT id,email_verificado FROM usuarios WHERE email=?', [datos.email]);
+    const existente = existentes[0];
+    if (existente) {
+      if (existente.email_verificado) { res.status(409).json({ error: 'Ya existe una cuenta con ese correo.' }); return; }
+      await emitirYEnviarCodigo(existente.id, datos.email, 'verificacion_email');
+      res.status(202).json({ requiereVerificacion: true, email: datos.email });
+      return;
+    }
     const id = randomUUID();
     await pool.execute('INSERT INTO usuarios (id,email,password_hash,nombre,email_verificado,aviso_privacidad_version,consentimiento_fecha) VALUES (?,?,?,?,?,?,NOW())', [id, datos.email, await generarHash(datos.contrasena), datos.nombre ?? null, false, '1.0']);
     await emitirYEnviarCodigo(id, datos.email, 'verificacion_email');

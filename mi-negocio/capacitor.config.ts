@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.samgapa.minegocio',
-  appName: 'mi-negocio',
+  appName: 'Mi Negocio',
   webDir: 'www'
 };
 

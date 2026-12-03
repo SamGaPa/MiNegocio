@@ -13,6 +13,8 @@
       @if (mensaje) { <ion-note role="status">{{ mensaje }}</ion-note> }
       @if (codigoEnviado) {
         <ion-button expand="block" type="button" [disabled]="procesando" (click)="confirmar()">Cambiar contraseña</ion-button>
+        <ion-button expand="block" fill="outline" type="button" [disabled]="procesando" (click)="solicitar()">Solicitar otro código</ion-button>
+        <ion-note>Si solicitas otro código, utiliza el más reciente. Por seguridad, debes esperar un minuto entre solicitudes.</ion-note>
       } @else {
         <ion-button expand="block" type="button" [disabled]="procesando" (click)="solicitar()">Enviar código</ion-button>
       }

@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, TimeoutError, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface UsuarioAutenticado { id: string; email: string; nombre: string | null; }
@@ -41,7 +41,7 @@ export class AuthService {
 
   private async solicitar<T = unknown>(ruta: string, cuerpo: object): Promise<T> {
     try {
-      return await firstValueFrom(this.http.post<T>(`${environment.apiUrl}${ruta}`, cuerpo));
+      return await firstValueFrom(this.http.post<T>(`${environment.apiUrl}${ruta}`, cuerpo).pipe(timeout(20_000)));
     } catch (error) { throw new Error(mensajeDeError(error)); }
   }
 
@@ -53,6 +53,7 @@ export class AuthService {
 }
 
 function mensajeDeError(error: unknown): string {
+  if (error instanceof TimeoutError) return 'El servidor tardó demasiado en responder. Inténtalo de nuevo.';
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) return 'No fue posible conectar con el servidor. Verifica que la API esté en ejecución.';
     if (typeof error.error?.error === 'string') return error.error.error;
