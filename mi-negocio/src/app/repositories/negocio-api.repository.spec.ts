@@ -30,4 +30,18 @@ describe('NegocioApiRepository', () => {
     await expect(carga).rejects.toThrow('datos de negocio inválidos');
     http.verify();
   });
+
+  it('no envía la miniatura local del producto a la API', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), NegocioApiRepository] });
+    const repositorio = TestBed.inject(NegocioApiRepository);
+    const http = TestBed.inject(HttpTestingController);
+
+    const alta = repositorio.crearProducto({ id: '550e8400-e29b-41d4-a716-446655440000', nombre: 'Taza', categoria: 'Hogar', stockInicial: 1, stockMinimo: 0, activo: true, fotoLocal: 'data:image/jpeg;base64,AA==' });
+    const solicitud = http.expectOne('http://localhost:3000/api/v1/estado/productos');
+    expect(solicitud.request.body.fotoLocal).toBeUndefined();
+    solicitud.flush({});
+
+    await expect(alta).resolves.toBeUndefined();
+    http.verify();
+  });
 });

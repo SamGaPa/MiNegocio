@@ -24,7 +24,10 @@ export class NegocioApiRepository {
     }
   }
 
-  crearProducto(producto: Producto): Promise<void> { return this.enviar('post', '/productos', producto); }
+  crearProducto(producto: Producto): Promise<void> {
+    const { fotoLocal: _fotoLocal, ...productoParaApi } = producto;
+    return this.enviar('post', '/productos', productoParaApi);
+  }
   actualizarProducto(id: string, producto: Pick<Producto, 'nombre' | 'categoria' | 'stockMinimo' | 'activo'>): Promise<void> {
     return this.enviar('patch', `/productos/${encodeURIComponent(id)}`, producto);
   }

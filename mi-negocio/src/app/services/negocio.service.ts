@@ -84,7 +84,19 @@ export class NegocioService {
     return this.encolar(async () => {
       const usuario = this.auth.usuario();
       if (!usuario) throw new Error('Inicia sesión para sincronizar tus datos.');
-      const estado = await this.api.cargar();
+      const estadoRemoto = await this.api.cargar();
+      const fotosLocales = new Map(
+        this.estadoInterno().productos
+          .filter((producto) => producto.fotoLocal)
+          .map((producto) => [producto.id, producto.fotoLocal]),
+      );
+      const estado: EstadoLocal = {
+        ...estadoRemoto,
+        productos: estadoRemoto.productos.map((producto) => ({
+          ...producto,
+          fotoLocal: fotosLocales.get(producto.id),
+        })),
+      };
       await this.repositorio.guardarParaUsuario(usuario.id, estado);
       this.estadoInterno.set(estado);
       this.estadoCargaInterno.set('listo');
@@ -142,6 +154,21 @@ export class NegocioService {
       productos[indice] = producto;
       return { siguiente: { ...estado, productos }, resultado: producto };
     }, (producto) => this.api.actualizarProducto(id, { nombre: producto.nombre, categoria: producto.categoria, stockMinimo: producto.stockMinimo, activo: producto.activo }));
+  }
+
+  /** La fotografía es privada del dispositivo; no se envía a la API ni se comparte entre cuentas. */
+  actualizarFotoProducto(id: string, fotoLocal: string | undefined): Promise<Producto> {
+    return this.mutar((estado) => {
+      const indice = estado.productos.findIndex((producto) => producto.id === id);
+      if (indice === -1) {
+        throw new ErrorDeDominio('El producto al que deseas asignar una foto no existe.');
+      }
+      const productos = [...estado.productos];
+      const producto: Producto = { ...productos[indice], fotoLocal };
+      validarProducto(producto);
+      productos[indice] = producto;
+      return { siguiente: { ...estado, productos }, resultado: producto };
+    }, async () => undefined);
   }
 
   agregarGasto(datos: GastoNuevo): Promise<Gasto> {

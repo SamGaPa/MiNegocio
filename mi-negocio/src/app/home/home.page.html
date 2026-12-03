@@ -52,7 +52,7 @@
       <ion-card-content>
         <div class="producto-cabecera">
           <div class="icono-producto" aria-hidden="true">
-            <img [src]="obtenerIconoProducto(detalle.producto)" alt="" loading="lazy" referrerpolicy="no-referrer" (error)="$any($event.target).classList.add('oculto')">
+            <img [src]="obtenerImagenProducto(detalle.producto)" [alt]="detalle.producto.fotoLocal ? 'Foto de ' + detalle.producto.nombre : ''" loading="lazy" referrerpolicy="no-referrer" (error)="$any($event.target).classList.add('oculto')">
             <span class="respaldo-icono">📦</span>
           </div>
           <div>
@@ -68,6 +68,13 @@
         }
         <div class="acciones">
           <ion-button size="small" fill="outline" [disabled]="procesando" (click)="prepararEdicion(detalle.producto)">Editar</ion-button>
+          <input #camara class="selector-foto" type="file" accept="image/*" capture="environment" aria-label="Tomar foto del producto" (change)="seleccionarFoto($event, detalle.producto)">
+          <input #galeria class="selector-foto" type="file" accept="image/*" aria-label="Elegir foto del producto" (change)="seleccionarFoto($event, detalle.producto)">
+          <ion-button size="small" fill="outline" [disabled]="procesando" (click)="camara.click()">Tomar foto</ion-button>
+          <ion-button size="small" fill="outline" [disabled]="procesando" (click)="galeria.click()">Elegir foto</ion-button>
+          @if (detalle.producto.fotoLocal) {
+            <ion-button size="small" fill="clear" color="medium" [disabled]="procesando" (click)="eliminarFoto(detalle.producto)">Quitar foto</ion-button>
+          }
           <ion-button size="small" fill="clear" color="medium" [disabled]="procesando" (click)="cambiarEstado(detalle.producto)">
             {{ detalle.producto.activo ? 'Desactivar' : 'Reactivar' }}
           </ion-button>

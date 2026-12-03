@@ -18,4 +18,5 @@ ion-card { margin: 0 0 0.75rem; box-shadow: 0 3px 12px rgb(var(--app-shadow-rgb)
 .existencia { display: flex; justify-content: space-between; margin: 0.75rem 0 0.25rem; color: var(--app-body); }
 .existencia strong { color: var(--app-accent); }
 .minimo { margin: 0.2rem 0; font-size: 0.9rem; }
-.acciones { display: flex; justify-content: flex-end; margin-top: 0.5rem; }
+.acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; margin-top: 0.5rem; }
+.selector-foto { display: none; }

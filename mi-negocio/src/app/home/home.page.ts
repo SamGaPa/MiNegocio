@@ -132,12 +132,92 @@ export class HomePage {
     }
   }
 
+  async seleccionarFoto(evento: Event, producto: Producto): Promise<void> {
+    const selector = evento.target as HTMLInputElement;
+    const archivo = selector.files?.item(0);
+    selector.value = '';
+    if (!archivo) return;
+    if (!archivo.type.startsWith('image/')) {
+      this.mensaje = 'Selecciona un archivo de imagen válido.';
+      return;
+    }
+    if (archivo.size > 10 * 1024 * 1024) {
+      this.mensaje = 'La imagen original no puede superar 10 MB.';
+      return;
+    }
+
+    this.procesando = true;
+    this.mensaje = '';
+    try {
+      const fotoLocal = await this.crearMiniatura(archivo);
+      await this.negocio.actualizarFotoProducto(producto.id, fotoLocal);
+      this.mensaje = 'Foto guardada solo en este dispositivo.';
+    } catch (error) {
+      this.mensaje = error instanceof Error ? error.message : 'No fue posible guardar la foto.';
+    } finally {
+      this.procesando = false;
+    }
+  }
+
+  async eliminarFoto(producto: Producto): Promise<void> {
+    if (this.procesando || !producto.fotoLocal) return;
+    this.procesando = true;
+    this.mensaje = '';
+    try {
+      await this.negocio.actualizarFotoProducto(producto.id, undefined);
+      this.mensaje = 'La foto local fue eliminada.';
+    } catch (error) {
+      this.mensaje = error instanceof Error ? error.message : 'No fue posible eliminar la foto.';
+    } finally {
+      this.procesando = false;
+    }
+  }
+
   campoInvalido(nombre: 'nombre' | 'categoria' | 'stockInicial' | 'stockMinimo'): boolean {
     const campo = this.formulario.controls[nombre];
     return campo.invalid && (campo.touched || campo.dirty);
   }
 
-  obtenerIconoProducto(producto: Producto): string {
-    return this.iconos.obtenerUrl(producto.id);
+  obtenerImagenProducto(producto: Producto): string {
+    return producto.fotoLocal ?? this.iconos.obtenerUrl(producto.id);
   }
+
+  private async crearMiniatura(archivo: File): Promise<string> {
+    const fuente = await leerComoDataUrl(archivo);
+    const imagen = await cargarImagen(fuente);
+    for (const dimensionMaxima of [512, 384, 256]) {
+      const escala = Math.min(1, dimensionMaxima / Math.max(imagen.naturalWidth, imagen.naturalHeight));
+      const ancho = Math.max(1, Math.round(imagen.naturalWidth * escala));
+      const alto = Math.max(1, Math.round(imagen.naturalHeight * escala));
+      const lienzo = document.createElement('canvas');
+      lienzo.width = ancho;
+      lienzo.height = alto;
+      const contexto = lienzo.getContext('2d');
+      if (!contexto) throw new Error('Tu dispositivo no permite procesar la imagen.');
+      contexto.drawImage(imagen, 0, 0, ancho, alto);
+      const miniatura = lienzo.toDataURL('image/jpeg', 0.7);
+      if (miniatura.length <= 200_000) return miniatura;
+    }
+    throw new Error('No fue posible reducir la imagen lo suficiente. Prueba con otra foto.');
+  }
+}
+
+function leerComoDataUrl(archivo: File): Promise<string> {
+  return new Promise((resolver, rechazar) => {
+    const lector = new FileReader();
+    lector.onload = () => typeof lector.result === 'string'
+      ? resolver(lector.result)
+      : rechazar(new Error('No fue posible leer la imagen.'));
+    lector.onerror = () => rechazar(new Error('No fue posible leer la imagen.'));
+    lector.readAsDataURL(archivo);
+  });
+}
+
+function cargarImagen(fuente: string): Promise<HTMLImageElement> {
+  return new Promise((resolver, rechazar) => {
+    const imagen = new Image();
+    imagen.onload = () => resolver(imagen);
+    imagen.onerror = () => rechazar(new Error('La imagen seleccionada no es compatible.'));
+    imagen.src = fuente;
+  });
 }

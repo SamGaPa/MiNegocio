@@ -20,6 +20,11 @@ export function validarProducto(producto: Producto): void {
   if (typeof producto.activo !== 'boolean') {
     throw new ErrorDeDominio('El estado activo del producto debe ser booleano.');
   }
+  if (producto.fotoLocal !== undefined) {
+    if (typeof producto.fotoLocal !== 'string' || !producto.fotoLocal.startsWith('data:image/jpeg;base64,') || producto.fotoLocal.length > 250_000) {
+      throw new ErrorDeDominio('La foto local del producto no tiene un formato válido.');
+    }
+  }
 }
 
 export function validarGasto(gasto: Gasto): void {

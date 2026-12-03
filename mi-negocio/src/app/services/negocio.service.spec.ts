@@ -121,4 +121,18 @@ describe('NegocioService', () => {
     expect(servicio.productosActivos().length).toBe(0);
     expect(servicio.productosConStockBajo().length).toBe(0);
   });
+
+  it('guarda una miniatura solo en el estado local del producto', async () => {
+    const repositorio = { cargar: vi.fn().mockResolvedValue({ tipo: 'sin-datos' }), guardar: vi.fn().mockResolvedValue(undefined) };
+    TestBed.configureTestingModule({ providers: [NegocioService, { provide: NegocioRepository, useValue: repositorio }] });
+    const servicio = TestBed.inject(NegocioService);
+    await servicio.inicializar();
+    const producto = await servicio.agregarProducto({ nombre: 'Taza', categoria: 'Hogar', stockInicial: 1, stockMinimo: 0, activo: true });
+    const foto = 'data:image/jpeg;base64,AA==';
+
+    await servicio.actualizarFotoProducto(producto.id, foto);
+
+    expect(servicio.productos()[0].fotoLocal).toBe(foto);
+    expect(repositorio.guardar).toHaveBeenLastCalledWith(expect.objectContaining({ productos: [expect.objectContaining({ fotoLocal: foto })] }));
+  });
 });
