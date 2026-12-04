@@ -39,7 +39,7 @@ export class RecuperarContrasenaPage {
       const { email, codigo, contrasena } = this.formulario.getRawValue();
       await this.auth.confirmarRecuperacion(email, codigo, contrasena);
       this.mensaje = 'Contraseña actualizada. Ahora puedes iniciar sesión.';
-      await this.router.navigateByUrl('/tabs/login');
+      await this.router.navigateByUrl('/login');
     } catch (error) { this.mensaje = error instanceof Error ? error.message : 'No fue posible actualizar la contraseña.'; }
     finally { this.procesando = false; }
   }

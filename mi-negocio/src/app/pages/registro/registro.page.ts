@@ -33,7 +33,7 @@ export class RegistroPage {
       this.formulario.reset();
       this.exito = true;
       this.mensaje = 'Cuenta creada. Revisa tu correo para obtener el código de verificación.';
-      await this.router.navigate(['/tabs/verificar-cuenta'], { queryParams: { email: correoVerificacion } });
+      await this.router.navigate(['/verificar-cuenta'], { queryParams: { email: correoVerificacion } });
     } catch (error) { this.mensaje = error instanceof Error ? error.message : 'No fue posible completar el registro simulado.'; }
     finally { this.procesando = false; }
   }

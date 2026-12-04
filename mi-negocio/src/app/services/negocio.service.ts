@@ -79,6 +79,27 @@ export class NegocioService {
     });
   }
 
+  /** Recupera exclusivamente la caché privada de la cuenta autenticada antes de consultar al servidor. */
+  restaurarCacheDeUsuario(): Promise<void> {
+    return this.encolar(async () => {
+      const usuario = this.auth.usuario();
+      if (!usuario) throw new Error('Inicia sesión para recuperar tus datos locales.');
+      const resultado = await this.repositorio.cargarParaUsuario(usuario.id);
+      if (resultado.tipo === 'ok') {
+        this.estadoInterno.set(resultado.estado);
+        this.estadoCargaInterno.set('listo');
+        return;
+      }
+      if (resultado.tipo === 'sin-datos') {
+        this.estadoInterno.set(crearEstadoLocalVacio());
+        this.estadoCargaInterno.set('listo');
+        return;
+      }
+      this.estadoCargaInterno.set('datos-corruptos');
+      throw new Error('La caché local de esta cuenta no es válida y no se modificará automáticamente.');
+    });
+  }
+
   /** Descarga el estado aislado de la cuenta autenticada. La API es la fuente de verdad. */
   sincronizarConServidor(): Promise<void> {
     return this.encolar(async () => {

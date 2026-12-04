@@ -1,0 +1,32 @@
+<ion-header>
+  <ion-toolbar color="primary"><ion-title>Mi Negocio</ion-title></ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <main class="portada">
+    <section class="hero">
+      <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
+      <p class="eyebrow">CONTROL SIMPLE PARA EMPRENDIMIENTOS</p>
+      <h1>Organiza gastos e inventario desde tu celular.</h1>
+      <p>Registra productos, consulta existencias, controla movimientos y revisa tus gastos mensuales.</p>
+    </section>
+
+    <ion-card>
+      <ion-card-content>
+        <h2>¿Cómo funciona?</h2>
+        <ol>
+          <li>Crea tu cuenta y confirma tu correo.</li>
+          <li>Registra tus productos y gastos.</li>
+          <li>Controla entradas, salidas y alertas de stock.</li>
+        </ol>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-button expand="block" routerLink="/login">
+      Iniciar sesión <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+    </ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/registro">Crear una cuenta</ion-button>
+    <p class="privacidad"><ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon> Tus datos de negocio se separan por cuenta.</p>
+    <ion-button expand="block" fill="clear" routerLink="/aviso-privacidad">Aviso de privacidad</ion-button>
+  </main>
+</ion-content>

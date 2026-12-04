@@ -30,9 +30,14 @@ export class VerificarCuentaPage {
     try {
       const { email, codigo } = this.formulario.getRawValue();
       await this.auth.confirmarVerificacion(email, codigo);
+      await this.negocio.restaurarCacheDeUsuario();
       await this.negocio.sincronizarConServidor();
-      await this.router.navigateByUrl('/tabs/inicio');
-    } catch (error) { this.mensaje = error instanceof Error ? error.message : 'No fue posible verificar el correo.'; }
+      await this.router.navigateByUrl('/tabs/inicio', { replaceUrl: true });
+    } catch (error) {
+      this.auth.cerrarSesion();
+      this.negocio.limpiarEstadoEnMemoria();
+      this.mensaje = error instanceof Error ? error.message : 'No fue posible verificar el correo.';
+    }
     finally { this.procesando = false; }
   }
 

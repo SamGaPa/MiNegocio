@@ -31,10 +31,13 @@ export class LoginPage {
     try {
       const { email, contrasena } = this.formulario.getRawValue();
       await this.auth.iniciarSesion(email, contrasena);
+      await this.negocio.restaurarCacheDeUsuario();
       await this.negocio.sincronizarConServidor();
       this.formulario.reset();
-      await this.router.navigateByUrl('/tabs/inicio');
+      await this.router.navigateByUrl('/tabs/inicio', { replaceUrl: true });
     } catch (error) {
+      this.auth.cerrarSesion();
+      this.negocio.limpiarEstadoEnMemoria();
       this.mensaje = error instanceof Error ? error.message : 'No fue posible iniciar sesión.';
     } finally { this.procesando = false; }
   }
