@@ -18,6 +18,7 @@ import {
 import { Producto } from '../models/producto.model';
 import { NegocioService } from '../services/negocio.service';
 import { ProductoIconoService } from '../services/producto-icono.service';
+import { ProductoFotoService } from '../services/producto-foto.service';
 
 const textoObligatorio: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
   typeof control.value === 'string' && control.value.trim() ? null : { requerido: true };
@@ -54,6 +55,7 @@ const enteroNoNegativo: ValidatorFn = (control: AbstractControl): ValidationErro
 export class HomePage {
   private readonly negocio = inject(NegocioService);
   private readonly iconos = inject(ProductoIconoService);
+  private readonly fotos = inject(ProductoFotoService);
   private readonly formBuilder = inject(FormBuilder);
 
   readonly productosConStock = this.negocio.productosConStock;
@@ -132,24 +134,22 @@ export class HomePage {
     }
   }
 
-  async seleccionarFoto(evento: Event, producto: Producto): Promise<void> {
-    const selector = evento.target as HTMLInputElement;
-    const archivo = selector.files?.item(0);
-    selector.value = '';
-    if (!archivo) return;
-    if (!archivo.type.startsWith('image/')) {
-      this.mensaje = 'Selecciona un archivo de imagen válido.';
-      return;
-    }
-    if (archivo.size > 10 * 1024 * 1024) {
-      this.mensaje = 'La imagen original no puede superar 10 MB.';
-      return;
-    }
+  async tomarFoto(producto: Producto): Promise<void> {
+    await this.guardarFoto(producto, () => this.fotos.tomarFoto());
+  }
 
+  async elegirFoto(producto: Producto): Promise<void> {
+    await this.guardarFoto(producto, () => this.fotos.elegirFoto());
+  }
+
+  private async guardarFoto(producto: Producto, obtenerFoto: () => Promise<string | null>): Promise<void> {
+    if (this.procesando) return;
     this.procesando = true;
     this.mensaje = '';
     try {
-      const fotoLocal = await this.crearMiniatura(archivo);
+      const fuente = await obtenerFoto();
+      if (!fuente) return;
+      const fotoLocal = await this.crearMiniatura(fuente);
       await this.negocio.actualizarFotoProducto(producto.id, fotoLocal);
       this.mensaje = 'Foto guardada solo en este dispositivo.';
     } catch (error) {
@@ -182,8 +182,7 @@ export class HomePage {
     return producto.fotoLocal ?? this.iconos.obtenerUrl(producto.id);
   }
 
-  private async crearMiniatura(archivo: File): Promise<string> {
-    const fuente = await leerComoDataUrl(archivo);
+  private async crearMiniatura(fuente: string): Promise<string> {
     const imagen = await cargarImagen(fuente);
     for (const dimensionMaxima of [512, 384, 256]) {
       const escala = Math.min(1, dimensionMaxima / Math.max(imagen.naturalWidth, imagen.naturalHeight));
@@ -200,17 +199,6 @@ export class HomePage {
     }
     throw new Error('No fue posible reducir la imagen lo suficiente. Prueba con otra foto.');
   }
-}
-
-function leerComoDataUrl(archivo: File): Promise<string> {
-  return new Promise((resolver, rechazar) => {
-    const lector = new FileReader();
-    lector.onload = () => typeof lector.result === 'string'
-      ? resolver(lector.result)
-      : rechazar(new Error('No fue posible leer la imagen.'));
-    lector.onerror = () => rechazar(new Error('No fue posible leer la imagen.'));
-    lector.readAsDataURL(archivo);
-  });
 }
 
 function cargarImagen(fuente: string): Promise<HTMLImageElement> {

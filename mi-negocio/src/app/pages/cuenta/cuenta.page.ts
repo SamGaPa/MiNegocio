@@ -1,14 +1,14 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonCard, IonCardContent, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logOutOutline, personCircleOutline } from 'ionicons/icons';
+import { logOutOutline, personCircleOutline, shieldCheckmarkOutline } from 'ionicons/icons';
 import { AuthService } from '../../services/auth.service';
 import { NegocioService } from '../../services/negocio.service';
 
 @Component({
   selector: 'app-cuenta', standalone: true, templateUrl: './cuenta.page.html',
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardContent, IonIcon, IonButton],
+  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardContent, IonIcon, IonButton],
 })
 export class CuentaPage {
   private readonly auth = inject(AuthService);
@@ -16,7 +16,7 @@ export class CuentaPage {
   private readonly router = inject(Router);
   readonly usuario = this.auth.usuario;
 
-  constructor() { addIcons({ personCircleOutline, logOutOutline }); }
+  constructor() { addIcons({ personCircleOutline, logOutOutline, shieldCheckmarkOutline }); }
 
   async cerrarSesion(): Promise<void> {
     this.auth.cerrarSesion();

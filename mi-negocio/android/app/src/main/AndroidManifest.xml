@@ -38,6 +38,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Cámara: se solicita solo cuando se pulsa “Tomar foto” en Inventario. -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <!-- Ubicación aproximada, solicitada solo cuando la persona consulta su ciudad. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Android ignora esta si se concede únicamente ubicación aproximada. -->
