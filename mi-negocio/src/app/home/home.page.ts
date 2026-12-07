@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn } from '@angular/forms';
 import {
   IonBadge,
@@ -66,15 +66,15 @@ export class HomePage {
     stockMinimo: [2 as number | null, enteroNoNegativo],
   });
 
-  mensaje = '';
+  readonly mensaje = signal('');
   idEditando: string | null = null;
-  procesando = false;
+  readonly procesando = signal(false);
 
   async guardarProducto(): Promise<void> {
-    this.mensaje = '';
+    this.mensaje.set('');
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
-      this.mensaje = 'Revisa los campos marcados antes de guardar.';
+      this.mensaje.set('Revisa los campos marcados antes de guardar.');
       return;
     }
 
@@ -85,20 +85,20 @@ export class HomePage {
     const stockMinimo = valores.stockMinimo;
     if (stockInicial === null || stockMinimo === null) return;
 
-    this.procesando = true;
+    this.procesando.set(true);
     try {
       if (this.idEditando) {
         await this.negocio.editarProducto(this.idEditando, { nombre, categoria, stockMinimo });
-        this.mensaje = 'Producto actualizado correctamente.';
+        this.mensaje.set('Producto actualizado correctamente.');
       } else {
         await this.negocio.agregarProducto({ nombre, categoria, stockInicial, stockMinimo, activo: true });
-        this.mensaje = 'Producto registrado correctamente.';
+        this.mensaje.set('Producto registrado correctamente.');
       }
       this.cancelarEdicion();
     } catch (error) {
-      this.mensaje = error instanceof Error ? error.message : 'No fue posible guardar el producto.';
+      this.mensaje.set(error instanceof Error ? error.message : 'No fue posible guardar el producto.');
     } finally {
-      this.procesando = false;
+      this.procesando.set(false);
     }
   }
 
@@ -111,7 +111,7 @@ export class HomePage {
       stockMinimo: producto.stockMinimo,
     });
     this.formulario.controls.stockInicial.disable();
-    this.mensaje = 'Puedes editar el nombre, la categoría y el stock mínimo.';
+    this.mensaje.set('Puedes editar el nombre, la categoría y el stock mínimo.');
   }
 
   cancelarEdicion(): void {
@@ -121,16 +121,16 @@ export class HomePage {
   }
 
   async cambiarEstado(producto: Producto): Promise<void> {
-    this.mensaje = '';
-    this.procesando = true;
+    this.mensaje.set('');
+    this.procesando.set(true);
     try {
       const activo = !producto.activo;
       await this.negocio.actualizarEstadoProducto(producto.id, activo);
-      this.mensaje = activo ? 'Producto reactivado.' : 'Producto marcado como inactivo.';
+      this.mensaje.set(activo ? 'Producto reactivado.' : 'Producto marcado como inactivo.');
     } catch (error) {
-      this.mensaje = error instanceof Error ? error.message : 'No fue posible actualizar el producto.';
+      this.mensaje.set(error instanceof Error ? error.message : 'No fue posible actualizar el producto.');
     } finally {
-      this.procesando = false;
+      this.procesando.set(false);
     }
   }
 
@@ -143,33 +143,33 @@ export class HomePage {
   }
 
   private async guardarFoto(producto: Producto, obtenerFoto: () => Promise<string | null>): Promise<void> {
-    if (this.procesando) return;
-    this.procesando = true;
-    this.mensaje = '';
+    if (this.procesando()) return;
+    this.procesando.set(true);
+    this.mensaje.set('');
     try {
       const fuente = await obtenerFoto();
       if (!fuente) return;
       const fotoLocal = await this.crearMiniatura(fuente);
       await this.negocio.actualizarFotoProducto(producto.id, fotoLocal);
-      this.mensaje = 'Foto guardada solo en este dispositivo.';
+      this.mensaje.set('Foto guardada solo en este dispositivo.');
     } catch (error) {
-      this.mensaje = error instanceof Error ? error.message : 'No fue posible guardar la foto.';
+      this.mensaje.set(error instanceof Error ? error.message : 'No fue posible guardar la foto.');
     } finally {
-      this.procesando = false;
+      this.procesando.set(false);
     }
   }
 
   async eliminarFoto(producto: Producto): Promise<void> {
-    if (this.procesando || !producto.fotoLocal) return;
-    this.procesando = true;
-    this.mensaje = '';
+    if (this.procesando() || !producto.fotoLocal) return;
+    this.procesando.set(true);
+    this.mensaje.set('');
     try {
       await this.negocio.actualizarFotoProducto(producto.id, undefined);
-      this.mensaje = 'La foto local fue eliminada.';
+      this.mensaje.set('La foto local fue eliminada.');
     } catch (error) {
-      this.mensaje = error instanceof Error ? error.message : 'No fue posible eliminar la foto.';
+      this.mensaje.set(error instanceof Error ? error.message : 'No fue posible eliminar la foto.');
     } finally {
-      this.procesando = false;
+      this.procesando.set(false);
     }
   }
 

@@ -35,7 +35,7 @@
       @if (campoInvalido('stockMinimo')) { <ion-note color="danger">Ingresa un entero mayor o igual a cero.</ion-note> }
     </ion-list>
 
-    <ion-button expand="block" type="submit" [disabled]="procesando || (!idEditando && productosConStock().length >= 20)">
+    <ion-button expand="block" type="submit" [disabled]="procesando() || (!idEditando && productosConStock().length >= 20)">
       {{ idEditando ? 'Guardar cambios' : 'Registrar producto' }}
     </ion-button>
     @if (idEditando) {
@@ -43,7 +43,7 @@
     }
   </form>
 
-  @if (mensaje) { <p class="mensaje" role="status">{{ mensaje }}</p> }
+  @if (mensaje()) { <p class="mensaje" role="status">{{ mensaje() }}</p> }
 
   <h2>Mis productos</h2>
 
@@ -67,13 +67,13 @@
           <ion-note color="danger"><strong>Stock bajo:</strong> considera reponer este producto.</ion-note>
         }
         <div class="acciones">
-          <ion-button size="small" fill="outline" [disabled]="procesando" (click)="prepararEdicion(detalle.producto)">Editar</ion-button>
-          <ion-button size="small" fill="outline" [disabled]="procesando" (click)="tomarFoto(detalle.producto)">Tomar foto</ion-button>
-          <ion-button size="small" fill="outline" [disabled]="procesando" (click)="elegirFoto(detalle.producto)">Elegir foto</ion-button>
+          <ion-button size="small" fill="outline" [disabled]="procesando()" (click)="prepararEdicion(detalle.producto)">Editar</ion-button>
+          <ion-button size="small" fill="outline" [disabled]="procesando()" (click)="tomarFoto(detalle.producto)">Tomar foto</ion-button>
+          <ion-button size="small" fill="outline" [disabled]="procesando()" (click)="elegirFoto(detalle.producto)">Elegir foto</ion-button>
           @if (detalle.producto.fotoLocal) {
-            <ion-button size="small" fill="clear" color="medium" [disabled]="procesando" (click)="eliminarFoto(detalle.producto)">Quitar foto</ion-button>
+            <ion-button size="small" fill="clear" color="medium" [disabled]="procesando()" (click)="eliminarFoto(detalle.producto)">Quitar foto</ion-button>
           }
-          <ion-button size="small" fill="clear" color="medium" [disabled]="procesando" (click)="cambiarEstado(detalle.producto)">
+          <ion-button size="small" fill="clear" color="medium" [disabled]="procesando()" (click)="cambiarEstado(detalle.producto)">
             {{ detalle.producto.activo ? 'Desactivar' : 'Reactivar' }}
           </ion-button>
         </div>

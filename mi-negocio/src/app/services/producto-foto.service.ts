@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Camera, CameraErrorCode, MediaTypeSelection } from '@capacitor/camera';
+import { Camera, CameraErrorCode, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Injectable({ providedIn: 'root' })
 export class ProductoFotoService {
@@ -10,15 +10,18 @@ export class ProductoFotoService {
       throw new Error('No autorizaste la cámara. Puedes habilitarla después desde Ajustes.');
     }
     try {
-      const resultado = await Camera.takePhoto({
+      const resultado = await Camera.getPhoto({
         quality: 80,
-        targetWidth: 1024,
-        targetHeight: 1024,
+        width: 1024,
+        height: 1024,
         correctOrientation: true,
         saveToGallery: false,
+        source: CameraSource.Camera,
+        resultType: CameraResultType.DataUrl,
         webUseInput: true,
       });
-      return this.leerResultado(resultado.webPath ?? resultado.uri);
+      if (!resultado.dataUrl) throw new Error('La fotografía no se pudo leer.');
+      return resultado.dataUrl;
     } catch (error) {
       if (this.esCancelacion(error)) return null;
       throw new Error('No fue posible tomar la foto. Verifica el permiso de cámara e inténtalo de nuevo.');
@@ -32,39 +35,21 @@ export class ProductoFotoService {
   async elegirFoto(): Promise<string | null> {
     try {
       await Camera.requestPermissions({ permissions: ['photos'] });
-      const resultado = await Camera.chooseFromGallery({
-        mediaType: MediaTypeSelection.Photo,
-        allowMultipleSelection: false,
+      const resultado = await Camera.getPhoto({
         quality: 80,
-        targetWidth: 1024,
-        targetHeight: 1024,
+        width: 1024,
+        height: 1024,
         correctOrientation: true,
+        source: CameraSource.Photos,
+        resultType: CameraResultType.DataUrl,
         webUseInput: true,
       });
-      const foto = resultado.results[0];
-      return foto ? await this.leerResultado(foto.webPath ?? foto.uri) : null;
+      if (!resultado.dataUrl) throw new Error('La fotografía no se pudo leer.');
+      return resultado.dataUrl;
     } catch (error) {
       if (this.esCancelacion(error)) return null;
       throw new Error('No fue posible abrir el selector de fotos. Inténtalo de nuevo.');
     }
-  }
-
-  private async leerResultado(origen: string | undefined): Promise<string> {
-    if (!origen) throw new Error('La fotografía no se pudo leer.');
-    const respuesta = await fetch(origen);
-    if (!respuesta.ok) throw new Error('La fotografía no se pudo leer.');
-    return this.leerComoDataUrl(await respuesta.blob());
-  }
-
-  private leerComoDataUrl(archivo: Blob): Promise<string> {
-    return new Promise((resolver, rechazar) => {
-      const lector = new FileReader();
-      lector.onload = () => typeof lector.result === 'string'
-        ? resolver(lector.result)
-        : rechazar(new Error('La fotografía no se pudo leer.'));
-      lector.onerror = () => rechazar(new Error('La fotografía no se pudo leer.'));
-      lector.readAsDataURL(archivo);
-    });
   }
 
   private esCancelacion(error: unknown): boolean {
