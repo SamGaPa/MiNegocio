@@ -1,0 +1,10 @@
+.heading { margin: 1rem 0; text-align: center; }
+.heading > ion-icon { color: var(--app-accent); font-size: 3rem; }
+h1, h2 { color: var(--app-text); }
+h1 { margin: .25rem 0; font-size: 1.5rem; }
+h2 { display: flex; align-items: center; gap: .45rem; font-size: 1.1rem; }
+h2 ion-icon { color: var(--app-accent); }
+p, li { color: var(--app-body); line-height: 1.5; }
+ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+li + li { margin-top: .35rem; }
+ion-card { margin: 0 0 .8rem; }

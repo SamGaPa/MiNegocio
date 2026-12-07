@@ -6,6 +6,7 @@
     @if (usuario(); as cuenta) { <p>{{ cuenta.email }}</p> }
     <p>Al cerrar sesión se limpia la información mostrada en este dispositivo. Tus datos sincronizados permanecen protegidos en tu cuenta.</p>
     <ion-button expand="block" fill="outline" routerLink="/aviso-privacidad"><ion-icon slot="start" name="shield-checkmark-outline"></ion-icon>Aviso de privacidad</ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/acerca-de"><ion-icon slot="start" name="information-circle-outline"></ion-icon>Acerca de Mi Negocio</ion-button>
     <ion-button expand="block" color="medium" (click)="cerrarSesion()"><ion-icon slot="start" name="log-out-outline"></ion-icon>Cerrar sesión</ion-button>
   </ion-card-content></ion-card>
 </ion-content>

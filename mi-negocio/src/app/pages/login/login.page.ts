@@ -36,11 +36,11 @@ export class LoginPage {
       this.formulario.reset();
       await this.router.navigateByUrl('/tabs/inicio', { replaceUrl: true });
     } catch (error) {
-      this.auth.cerrarSesion();
+      await this.auth.cerrarSesion();
       this.negocio.limpiarEstadoEnMemoria();
       this.mensaje = error instanceof Error ? error.message : 'No fue posible iniciar sesión.';
     } finally { this.procesando = false; }
   }
 
-  cerrarSesion(): void { this.auth.cerrarSesion(); this.negocio.limpiarEstadoEnMemoria(); this.mensaje = ''; }
+  async cerrarSesion(): Promise<void> { await this.auth.cerrarSesion(); this.negocio.limpiarEstadoEnMemoria(); this.mensaje = ''; }
 }

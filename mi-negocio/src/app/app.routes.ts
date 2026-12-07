@@ -42,5 +42,6 @@ export const routes: Routes = [
   { path: 'verificar-cuenta', canActivate: [soloInvitado], loadComponent: () => import('./pages/verificar-cuenta/verificar-cuenta.page').then((m) => m.VerificarCuentaPage) },
   { path: 'recuperar-contrasena', canActivate: [soloInvitado], loadComponent: () => import('./pages/recuperar-contrasena/recuperar-contrasena.page').then((m) => m.RecuperarContrasenaPage) },
   { path: 'aviso-privacidad', loadComponent: () => import('./pages/aviso-privacidad/aviso-privacidad.page').then((m) => m.AvisoPrivacidadPage) },
+  { path: 'acerca-de', loadComponent: () => import('./pages/acerca-de/acerca-de.page').then((m) => m.AcercaDePage) },
   { path: '**', redirectTo: '' },
 ];

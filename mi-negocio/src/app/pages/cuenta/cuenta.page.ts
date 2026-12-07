@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonCard, IonCardContent, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logOutOutline, personCircleOutline, shieldCheckmarkOutline } from 'ionicons/icons';
+import { informationCircleOutline, logOutOutline, personCircleOutline, shieldCheckmarkOutline } from 'ionicons/icons';
 import { AuthService } from '../../services/auth.service';
 import { NegocioService } from '../../services/negocio.service';
 
@@ -16,10 +16,10 @@ export class CuentaPage {
   private readonly router = inject(Router);
   readonly usuario = this.auth.usuario;
 
-  constructor() { addIcons({ personCircleOutline, logOutOutline, shieldCheckmarkOutline }); }
+  constructor() { addIcons({ personCircleOutline, logOutOutline, shieldCheckmarkOutline, informationCircleOutline }); }
 
   async cerrarSesion(): Promise<void> {
-    this.auth.cerrarSesion();
+    await this.auth.cerrarSesion();
     this.negocio.limpiarEstadoEnMemoria();
     await this.router.navigateByUrl('/', { replaceUrl: true });
   }
