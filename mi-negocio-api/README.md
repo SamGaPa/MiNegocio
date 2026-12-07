@@ -1,16 +1,34 @@
 # Mi Negocio API
 
-API Express + TypeScript + MySQL para datos por usuario.
+API Express + TypeScript + MySQL compatible para datos por usuario. El perfil activo es **TiDB Cloud**; TiDB es compatible con el protocolo MySQL que utiliza `mysql2`.
 
-## Configuración local
+## Configuración local con TiDB Cloud
 
 1. Copia `.env.example` como `.env`.
-2. En Aiven, abre el servicio MySQL y copia `Host`, `Port`, `User`, `Password` y `Database` desde **Connection information**.
-3. Descarga **CA Certificate** y guárdalo como `certs/ca.pem`. Este archivo y `.env` no se suben a Git.
+2. En TiDB Cloud, abre la instancia y selecciona **Connect**. Copia exactamente `Host`, `Port`, `User`, `Password` y `Database` en el `.env`. El usuario de TiDB incluye un prefijo, por ejemplo `abc123.root`; no lo sustituyas por solo `root`.
+3. TiDB requiere TLS y la API lo mantiene con validación estricta. Si el diálogo de conexión entrega un certificado CA, guárdalo en `certs/tidb-ca.pem` solo de forma local y define `DB_SSL_CA_PATH=certs/tidb-ca.pem`. Si no lo entrega, deja esa variable sin definir para que Node use sus autoridades de certificación confiables.
 4. Cambia `JWT_SECRET` por una cadena aleatoria de al menos 32 caracteres.
 5. Instala dependencias: `npm install`.
 6. Ejecuta las tablas: `npm run migrate`.
 7. Inicia la API: `npm run dev`.
+
+No subas `.env`, contraseñas ni certificados a Git.
+
+## Aiven legacy
+
+La configuración anterior de Aiven se conserva en `.env.aiven.legacy.example`. No se usa durante la operación con TiDB. Si Aiven se reactiva en el futuro, copia sus valores a un `.env` nuevo, utiliza `DB_PROVIDER=aiven` y vuelve a indicar su CA mediante `DB_SSL_CA_PATH`; no bajes `rejectUnauthorized` ni desactives TLS.
+
+## Despliegue en Render
+
+El servicio ya desplegado es `https://minegocioapi.onrender.com`. Render no debe conectarse al teléfono ni exponer MySQL: se conecta a TiDB mediante las variables de entorno del servicio.
+
+1. En Render, abre el Web Service **mi-negocio-api** y entra a **Environment**.
+2. Reemplaza los valores de base de datos por los de TiDB: `DB_PROVIDER=tidb`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`. Conserva `JWT_SECRET`, `JWT_EXPIRES_IN`, `RESEND_API_KEY`, `EMAIL_FROM` y `CORS_ORIGINS` existentes.
+3. Si TiDB te proporcionó una CA, agrégala como **Secret File** con nombre `tidb-ca.pem` y define `DB_SSL_CA_PATH=/etc/secrets/tidb-ca.pem`. Si no hay CA adicional, elimina `DB_SSL_CA_PATH` de Render para que no apunte al archivo de Aiven que ya no existe.
+4. Verifica que el directorio raíz sea `mi-negocio-api`, el comando de compilación sea `npm ci && npm run build` y el de inicio `npm start`.
+5. Ejecuta **Manual Deploy → Deploy latest commit**. Cuando finalice, abre `https://minegocioapi.onrender.com/health`: debe responder `{"estado":"ok"}`.
+
+Antes del primer despliegue con TiDB, ejecuta las migraciones. Puedes hacerlo con el SQL Editor de TiDB, en orden, usando los archivos de `migrations/`, o en tu computadora después de completar `.env` con TiDB mediante `npm run migrate`. La API no debe desplegarse contra una base vacía sin las tablas.
 
 ## Correo transaccional con Resend
 
@@ -18,7 +36,7 @@ Configura en el servidor `RESEND_API_KEY` con una clave de tipo **Sending access
 
 La migración `002_email_verification_and_recovery.sql` agrega la verificación de correo y una tabla de códigos de un solo uso. Ejecuta `npm run migrate` antes de desplegar una versión que use estas rutas. Los códigos se almacenan como hash; los de verificación vencen en 24 horas y los de recuperación en 15 minutos.
 
-La API escucha por defecto en `http://localhost:3000`. El celular no debe conectarse directamente a MySQL; más adelante se configurará una URL HTTPS pública para esta API.
+La API escucha por defecto en `http://localhost:3000`. El celular no debe conectarse directamente a TiDB/MySQL: usa la URL HTTPS pública de Render.
 
 ## Rutas iniciales
 

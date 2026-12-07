@@ -11,7 +11,11 @@ const esquema = z.object({
   DB_NAME: z.string().min(1),
   DB_USER: z.string().min(1),
   DB_PASSWORD: z.string().min(1),
-  DB_SSL_CA_PATH: z.string().min(1),
+  // TiDB Cloud puede usar la cadena de confianza del sistema; Aiven necesita
+  // normalmente un certificado CA descargado. El valor se mantiene opcional
+  // para poder usar ambos proveedores sin debilitar TLS.
+  DB_PROVIDER: z.enum(['tidb', 'aiven', 'mysql']).default('tidb'),
+  DB_SSL_CA_PATH: z.string().min(1).optional(),
   RESEND_API_KEY: z.string().startsWith('re_').optional(),
   EMAIL_FROM: z.string().min(3).optional(),
 });
